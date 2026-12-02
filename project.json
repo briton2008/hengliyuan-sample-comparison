@@ -1,23 +1,25 @@
 {
   "repo": "hengliyuan-sample-comparison",
   "title": "Hengliyuan Sample Comparison",
-  "short": "Coded sweetener sample observations",
+  "short": "Blinded tasting & radar scoring",
   "slug": "sweetener-sample-comparison",
   "component": "sample-comparison",
-  "description": "Record coded sweetener observations in an actual application and prepare a revision discussion.",
+  "version": "2.0.0",
+  "description": "Run blinded coded sweetener tastings with separate preparer code keys, temporal sensory profiles (onset, mid-palate, lingering aftertaste), multi-panel JSON aggregation, and SVG radar charts.",
   "features": [
-    "Record application, target and conditions before comparing samples.",
-    "Separate preparer code key, coded observations and optional identity reveal.",
-    "Preserve per-dimension observations and export a company PDF record."
+    "Separate preparer code key PDF and clean coded tasting sheet so sample identities stay hidden until deliberate reveal.",
+    "Opt-in bitterness/off-note and temporal sweetness metrics (Onset Speed, Mid-Palate Body, Aftertaste Persistence) plus built-in 3-sample demo.",
+    "Interactive SVG radar/bar comparison chart, multi-evaluator panel JSON merge with averages/agreement, CSV export, and A4 company PDF."
   ],
-  "limit": "Individual observations are not a sensory-panel study, statistically significant ranking, product endorsement or production approval.",
+  "limit": "Structured bench comparison aid, not a statistically powered descriptive sensory panel or commercial product approval.",
   "topics": [
     "sensory-evaluation",
     "sweeteners",
     "sample-testing",
+    "radar-chart",
     "react",
     "vite",
-    "pdf",
+    "pwa",
     "open-source"
   ]
 }

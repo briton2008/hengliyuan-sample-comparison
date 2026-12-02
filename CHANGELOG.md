@@ -1,12 +1,13 @@
 # Changelog
 
-## v0.1.1 — 2026-10-28
+## [2.0.0] - 2026-12-02
 
-- Replace the simple cover with an English-only Monk Fruit Doctor team illustration.
-- Make the README cover and company website links clickable while preserving local worksheet state.
+## Highlights
 
-## v0.1.0 — 2026-10-27
+- Separate preparer code key PDF and clean coded tasting sheet so sample identities stay hidden until deliberate reveal.
+- Opt-in bitterness/off-note and temporal sweetness metrics (Onset Speed, Mid-Palate Body, Aftertaste Persistence) plus built-in 3-sample demo.
+- Interactive SVG radar/bar comparison chart, multi-evaluator panel JSON merge with averages/agreement, CSV export, and A4 company PDF.
+- Unified Hengliyuan v2.0 design system, mobile sticky result summary bar, JSON/CSV local project persistence, and cross-tool workflow handoffs.
+- Upgraded standalone shell with 7-tool suite switcher, EN / 中文 toggle, interactive inquiry summary dialog, and offline PWA support (`manifest.webmanifest` + `sw.js`).
+- Verified locally with unit tests, release security/provenance gate, production Vite build, and headless Chromium QA across desktop (1440px) and mobile (390px).
 
-- Extracted coded sweetener sample observations as an independent project.
-- Preserved customer-entered inputs, calculation limits and company-template PDF.
-- Added Pages subdirectory handling, documentation, community files and release checks.

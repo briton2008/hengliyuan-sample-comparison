@@ -1,0 +1,17 @@
+{
+  "name": "Hengliyuan Sample Comparison",
+  "short_name": "Blinded tasting & radar scoring",
+  "description": "Run blinded coded sweetener tastings with separate preparer code keys, temporal sensory profiles (onset, mid-palate, lingering aftertaste), multi-panel JSON aggregation, and SVG radar charts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f3",
+  "theme_color": "#063b33",
+  "icons": [
+    {
+      "src": "./assets/team-cover-en.png",
+      "sizes": "1280x640",
+      "type": "image/png"
+    }
+  ]
+}

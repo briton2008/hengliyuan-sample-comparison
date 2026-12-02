@@ -1,3 +1,4 @@
+import { sampleComparisonTranslator } from "./project-tools-locale.mjs";
 export const samplePath = "/tools/sweetener-sample-comparison/";
 export const sampleTitle = "Sweetener sample comparison";
 export const sampleDescription = "Record sweetener sample feedback in your actual application. Create coded tasting sheets, compare observations and prepare a revision brief without signing in.";
@@ -9,7 +10,10 @@ export const sampleMetrics = {
   lingering: { title: "Lingering taste intensity", choices: intensity },
   cooling: { title: "Cooling sensation intensity", choices: intensity },
   dissolution: { title: "Dissolution fit for your application", choices: fitScale },
-  texture: { title: "Texture / mouthfeel fit for your application", choices: fitScale }
+  texture: { title: "Texture / mouthfeel fit for your application", choices: fitScale },
+  onset: { title: "Initial onset sweetness (0–5 s)", choices: intensity },
+  midPalate: { title: "Mid-palate fullness (5–15 s)", choices: intensity },
+  aftertaste: { title: "Clean finish / aftertaste fade (15 s+)", choices: fitScale },
 };
 export const cleanSampleText = v => typeof v === "string" ? v.trim().slice(0, 1500) : "";
 export const sampleSetupQuestions = {
@@ -68,21 +72,23 @@ export function sampleEvaluationComplete(session, answers) {
   const rows = sampleRows(session, answers);
   return rows.every(row => row.observations[0].label !== "Not recorded" && row.observations.every(o => !o.invalid));
 }
-export function sampleKeyText(session) {
-  return ["HENGLIYUAN — PREPARER'S SAMPLE CODE KEY", "Keep this key away from the evaluator until observations are complete. This is a local worksheet, not a secure multi-user blinding system.", `Round: ${session.setup.project || "Not named"}`, ...session.samples.map((s, i) => `${i + 1}. Code ${s.code}: ${s.reference}; batch/preparation: ${s.batch || "Not recorded"}`)].join("\n");
+export function sampleKeyText(session, languageCode = "EN") {
+  const tr = sampleComparisonTranslator(languageCode);
+  return [tr("HENGLIYUAN — PREPARER'S SAMPLE CODE KEY"), tr("Keep this key away from the evaluator until observations are complete. This is a local worksheet, not a secure multi-user blinding system."), tr`Round: ${session.setup.project || tr("Not named")}`, ...session.samples.map((s, i) => tr`${i + 1}. Code ${s.code}: ${s.reference}; batch/preparation: ${s.batch || tr("Not recorded")}`)].join("\n");
 }
-export function sampleReportText(session, answers, followup = {}, reveal = false) {
+export function sampleReportText(session, answers, followup = {}, reveal = false, languageCode = "EN") {
+  const tr = sampleComparisonTranslator(languageCode);
   if (!sampleEvaluationComplete(session, answers)) return null;
-  const lines = ["HENGLIYUAN — SAMPLE COMPARISON RECORD", "One evaluator / one round. Customer-entered observations, not a laboratory report or production approval.", ""];
-  for (const [key, title] of [["project", "Round"], ["evaluator", "Evaluator code"], ["date", "Test date"], ["application", "Application / base"], ["target", "Reference / target"], ["conditions", "Conditions"], ["priority", "First priority"]]) lines.push(`${title}: ${session.setup[key] || "Not recorded"}`);
-  lines.push("", "OBSERVATIONS IN PRESENTATION ORDER");
+  const lines = [tr("HENGLIYUAN — SAMPLE COMPARISON RECORD"), tr("One evaluator / one round. Customer-entered observations, not a laboratory report or production approval."), ""];
+  for (const [key, title] of [["project", tr("Round")], ["evaluator", tr("Evaluator code")], ["date", tr("Test date")], ["application", tr("Application / base")], ["target", tr("Reference / target")], ["conditions", tr("Conditions")], ["priority", tr("First priority")]]) lines.push(tr`${tr(title)}: ${session.setup[key] || tr("Not recorded")}`);
+  lines.push("", tr("OBSERVATIONS IN PRESENTATION ORDER"));
   for (const [i, row] of sampleRows(session, answers).entries()) {
-    lines.push("", `${i + 1}. Sample ${row.code}`);
-    if (reveal) { const s = session.samples[i]; lines.push(`Reference: ${s.reference}; batch/preparation: ${s.batch || "Not recorded"}`); }
-    for (const observation of row.observations) lines.push(`${observation.title}: ${observation.label}`);
-    lines.push(`Notes: ${row.notes || "Not recorded"}`);
+    lines.push("", tr`${i + 1}. Sample ${row.code}`);
+    if (reveal) { const s = session.samples[i]; lines.push(tr`Reference: ${s.reference}; batch/preparation: ${s.batch || tr("Not recorded")}`); }
+    for (const observation of row.observations) lines.push(tr`${tr(observation.title)}: ${tr(observation.label)}`);
+    lines.push(tr`Notes: ${row.notes || tr("Not recorded")}`);
   }
-  lines.push("", "NEXT DISCUSSION", `Closest to target (evaluator's choice): ${cleanSampleText(followup.closest) || "Not chosen"}`, `Requested next step: ${cleanSampleText(followup.next) || "To discuss"}`, `Adjust first: ${cleanSampleText(followup.adjust) || "To discuss"}`, `Keep unchanged: ${cleanSampleText(followup.keep) || "To discuss"}`, "", reveal ? "Sample identities included at the user's request." : "Sample identities withheld. Match codes against the preparer's separate key when ready.", "No scores have been combined, averaged or converted into pass/fail. A sample preference does not approve a production specification. Confirm the exact version and evaluation scope before commercial review.", "No data has been submitted. Copy or download this record before closing; refreshing clears the page.");
+  lines.push("", tr("NEXT DISCUSSION"), tr`Closest to target (evaluator's choice): ${tr(cleanSampleText(followup.closest)) || tr("Not chosen")}`, tr`Requested next step: ${tr(cleanSampleText(followup.next)) || tr("To discuss")}`, tr`Adjust first: ${cleanSampleText(followup.adjust) || tr("To discuss")}`, tr`Keep unchanged: ${cleanSampleText(followup.keep) || tr("To discuss")}`, "", reveal ? tr("Sample identities included at the user's request.") : tr("Sample identities withheld. Match codes against the preparer's separate key when ready."), tr("No scores have been combined, averaged or converted into pass/fail. A sample preference does not approve a production specification. Confirm the exact version and evaluation scope before commercial review."), tr("No data has been submitted. Copy or download this record before closing; refreshing clears the page."));
   return lines.join("\n");
 }
 
@@ -95,3 +101,69 @@ export const sampleFaqs = [
   ["Does a preferred sample approve production?", "No. Use the record to discuss the closest sample, what to adjust first and what to keep unchanged. Formula and sample version, agreed evaluation scope, packaging, specifications and commercial terms need separate confirmation."],
   ["Where are my entries saved?", "Entries stay in the current page and clear on refresh. You can copy the record or use Print / save PDF to save the record and its separate code key in the company document layout. No login or contact information is required, and nothing is automatically sent to Hengliyuan."]
 ];
+
+export const SAMPLE_DEMO_PRESET = {
+  id: "rtd-tea-3sample-demo",
+  label: "3-Sample RTD Tea Blinded Trial (Demo)",
+  labelZh: "3 样品茶饮盲测示例",
+  labelJa: "3サンプル茶飲料 盲検デモ",
+  setup: {
+    project: "Zero-Sugar Peach Tea Trial #2",
+    evaluator: "E-01",
+    date: "2026-12-02",
+    application: "Ready-to-drink peach black tea (pH 3.9)",
+    target: "Match 6% sucrose control in clean sweetness with minimal lingering taste.",
+    conditions: "0.03% blend dose in 250 mL tea base, chilled to 6 °C, tasted 15 min after mixing.",
+    priority: "Reduce late lingering sweetness",
+    samples: [
+      { reference: "Monk Fruit V50 + Allulose (Control A)", batch: "HLY-2026-A1" },
+      { reference: "Monk Fruit V50 + Stevia RM95", batch: "HLY-2026-B2" },
+      { reference: "Mogroside V25 1:1 Erythritol Blend", batch: "HLY-2026-C3" },
+    ],
+    metrics: ["sweetness", "bitterness", "lingering", "onset", "midPalate", "aftertaste"],
+  },
+};
+
+export function aggregatePanelRecords(records = []) {
+  const valid = (records || []).filter(r => r && Array.isArray(r.samples) && r.answers && typeof r.answers === "object");
+  if (!valid.length) return null;
+  const byRef = new Map();
+  for (const rec of valid) {
+    const rows = sampleRows({ samples: rec.samples, metrics: rec.metrics || [] }, rec.answers);
+    for (let i = 0; i < rec.samples.length; i++) {
+      const s = rec.samples[i];
+      const row = rows[i];
+      const key = s.reference || `Sample ${s.code}`;
+      if (!byRef.has(key)) byRef.set(key, { reference: key, evaluatorCount: 0, metrics: new Map(), notes: [] });
+      const bucket = byRef.get(key);
+      bucket.evaluatorCount += 1;
+      for (const obs of row.observations) {
+        if (typeof obs.value !== "number" || !Number.isFinite(obs.value)) continue;
+        if (!bucket.metrics.has(obs.key)) bucket.metrics.set(obs.key, { key: obs.key, title: obs.title, values: [] });
+        bucket.metrics.get(obs.key).values.push(obs.value);
+      }
+      if (row.notes) bucket.notes.push(row.notes);
+    }
+  }
+  const samples = [...byRef.values()].map(b => ({
+    reference: b.reference,
+    evaluatorCount: b.evaluatorCount,
+    notes: b.notes,
+    metrics: [...b.metrics.values()].map(m => {
+      const sum = m.values.reduce((a, c) => a + c, 0);
+      return {
+        key: m.key,
+        title: m.title,
+        count: m.values.length,
+        mean: Number((sum / m.values.length).toFixed(2)),
+        min: Math.min(...m.values),
+        max: Math.max(...m.values),
+      };
+    }),
+  }));
+  return {
+    evaluatorSheets: valid.length,
+    samples,
+    disclaimer: "Descriptive panel summary only (mean/min/max across local sheets; not statistical ANOVA).",
+  };
+}
